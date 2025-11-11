@@ -1,0 +1,47 @@
+using UnityEngine;
+
+public class Coin : MonoBehaviour
+{
+    public float lifeTime = 2.5f;
+
+    void Start()
+    {
+        Destroy(gameObject, lifeTime);
+    }
+
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        if(collision.CompareTag("Player"))
+        {
+            ScoreManager.Instance.AddScore(1);
+            Destroy(gameObject);
+        }
+    }
+}
+
+[SerializeField] private GameObject coinPrefab;
+
+void Start()
+{
+    StartCoroutine(SpawnCoinRoutine());
+}
+
+IEnumerator SpawnCoinRoutine()
+{
+    while (true)
+    {
+        Vector3 spawnPos = new Vector3(Random.Range(-8f, 8f), Random.Range(-3f, 3f), 0);
+        Instantiate(coinPrefab, spawnPos, Quaternion.identity);
+        yield return new WaitForSeconds(5f); // spawn rate
+    }
+}
+
+public float speed = 3f;
+
+void Update()
+{
+    transform.Translate(Vector3.left * speed * Time.deltaTime);
+
+    if (transform.position.x < -10f)
+        Destroy(gameObject);
+}
